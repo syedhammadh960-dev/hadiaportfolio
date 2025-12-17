@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadia Fatima | Full Stack Developer</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0b0f19;
+            color: #fff;
+            line-height: 1.6
+        }
+
+        header {
+            padding: 80px 20px;
+            text-align: center;
+            background: radial-gradient(circle at top, #1f3cff, #020617);
+        }
+
+        header h1 {
+            font-size: 3rem
+        }
+
+        header p {
+            opacity: .8
+        }
+
+        section {
+            padding: 80px 10%;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            border-left: 5px solid #4f7cff;
+            padding-left: 15px
+        }
+
+        .card {
+            background: #111827;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, .4);
+            margin-bottom: 25px;
+            transition: .3s
+        }
+
+        .card:hover {
+            transform: translateY(-5px)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px
+        }
+
+        .skill span {
+            display: inline-block;
+            background: #1e293b;
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: .9rem
+        }
+
+        .project small {
+            color: #93c5fd;
+            font-size: .85rem
+        }
+
+        .timeline {
+            border-left: 2px solid #334155;
+            padding-left: 30px
+        }
+
+        .timeline .card {
+            position: relative
+        }
+
+        .timeline .card::before {
+            content: "";
+            position: absolute;
+            left: -39px;
+            top: 20px;
+            width: 16px;
+            height: 16px;
+            background: #4f7cff;
+            border-radius: 50%
+        }
+
+        form input,
+        form textarea {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            background: #020617;
+            border: 1px solid #334155;
+            color: #fff;
+            border-radius: 8px
+        }
+
+        form button {
+            background: #4f7cff;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #020617;
+            opacity: .7
+        }
+
+        @media(max-width:768px) {
+            header h1 {
+                font-size: 2.2rem
+            }
+
+            section {
+                padding: 60px 5%
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Hadia Fatima</h1>
+        <p>Full Stack Developer | Web Engineer</p>
+    </header>
+
+    <section id="about">
+        <h2>About Me</h2>
+        <div id="aboutContent" class="card">Loading...</div>
+    </section>
+
+    <section id="skills">
+        <h2>Skills</h2>
+        <div id="skillsContainer" class="grid"></div>
+    </section>
+
+    <section id="projects">
+        <h2>Projects</h2>
+        <div id="projectsContainer" class="grid"></div>
+    </section>
+
+    <section id="experience">
+        <h2>Experience</h2>
+        <div id="experienceContainer" class="timeline"></div>
+    </section>
+
+    <section id="contact">
+        <h2>Contact Me</h2>
+        <form id="contactForm" class="card">
+            <input id="name" placeholder="Your Name" required>
+            <input id="email" placeholder="Your Email" required>
+            <input id="subject" placeholder="Subject">
+            <textarea id="message" rows="5" placeholder="Message" required></textarea>
+            <button type="submit">Send Message</button>
+        </form>
+    </section>
+
+    <footer>
+        © 2025 Hadia Fatima All Copyrights reserved.
+    </footer>
+
+    <script>
+        fetch("/api/about")
+            .then(r => r.json())
+            .then(d => document.getElementById("aboutContent").innerText = d.content);
+
+        fetch("/api/skills")
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("skillsContainer").innerHTML =
+                    data.map(s => `
+      <div class="card skill">
+        <h3>${s.category}</h3>
+        ${s.skills.split(",").map(x => `<span>${x}</span>`).join("")}
+      </div>
+    `).join("");
+            });
+
+        fetch("/api/projects")
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("projectsContainer").innerHTML =
+                    data.map(p => `
+      <div class="card project">
+        <h3>${p.title}</h3>
+        <p>${p.description}</p>
+        <small>${p.technologies}</small>
+      </div>
+    `).join("");
+            });
+
+        fetch("/api/experience")
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("experienceContainer").innerHTML =
+                    data.map(e => `
+      <div class="card">
+        <h3>${e.title}</h3>
+        <strong>${e.organization}</strong>
+        <p>${e.date_range}</p>
+        <p>${e.description}</p>
+      </div>
+    `).join("");
+            });
+
+        document.getElementById("contactForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.value,
+                    email: email.value,
+                    subject: subject.value,
+                    message: message.value
+                })
+            });
+            alert("Message sent successfully!");
+            e.target.reset();
+        });
+    </script>
+
+</body>
+
+</html>
